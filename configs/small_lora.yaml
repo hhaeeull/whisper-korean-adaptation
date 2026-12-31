@@ -1,0 +1,14 @@
+# Whisper small, LoRA. ~6-8GB VRAM. Same data/steps as small_full for a fair comparison.
+model: openai/whisper-small
+method: lora
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+output_dir: outputs/small_lora
+batch_size: 8
+grad_accum: 2
+lr: 1e-3
+max_steps: 4000
+eval_steps: 500
+fp16: true
+seed: 42

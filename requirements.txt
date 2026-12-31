@@ -1,0 +1,10 @@
+torch>=2.4
+transformers>=4.56,<6
+datasets>=3.0
+peft>=0.22   # 0.19 fails if an old torchao is installed, as on some hosted notebooks
+accelerate>=1.0
+jiwer>=3.0
+soundfile
+pyyaml
+pandas
+tabulate

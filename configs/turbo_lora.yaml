@@ -1,0 +1,14 @@
+# Whisper large-v3-turbo, LoRA. ~12-16GB VRAM. For 16GB+ GPUs (lower batch_size for 12GB).
+model: openai/whisper-large-v3-turbo
+method: lora
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+output_dir: outputs/turbo_lora
+batch_size: 4
+grad_accum: 4
+lr: 5e-4
+max_steps: 4000
+eval_steps: 500
+fp16: true
+seed: 42

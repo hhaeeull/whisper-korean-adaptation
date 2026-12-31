@@ -1,0 +1,11 @@
+# Whisper small, full fine-tuning. ~10-12GB VRAM (fp16, grad ckpt). Fits RTX 3060 12GB.
+model: openai/whisper-small
+method: full
+output_dir: outputs/small_full
+batch_size: 8
+grad_accum: 2        # effective batch 16
+lr: 1e-5
+max_steps: 4000      # about 3 to 4 epochs of the training split
+eval_steps: 500
+fp16: true
+seed: 42

@@ -1,0 +1,14 @@
+# small_lora with a lower learning rate: the loss of small_lora (1e-3) jumped early in the first run, and it diverged in the second.
+model: openai/whisper-small
+method: lora
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+output_dir: outputs/small_lora_lr3e-4
+batch_size: 8
+grad_accum: 2
+lr: 3e-4
+max_steps: 4000
+eval_steps: 500
+fp16: true
+seed: 42

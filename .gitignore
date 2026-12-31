@@ -1,0 +1,6 @@
+outputs/
+results/_*/
+__pycache__/
+.pytest_cache/
+*.pt
+wandb/

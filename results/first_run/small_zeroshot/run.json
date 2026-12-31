@@ -1,0 +1,9 @@
+{
+  "model": "openai/whisper-small",
+  "base": null,
+  "out": "results/small_zeroshot",
+  "batch_size": 8,
+  "split": "test",
+  "max_samples": null,
+  "num_beams": 1
+}

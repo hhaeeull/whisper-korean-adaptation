@@ -1,0 +1,9 @@
+{
+  "model": "openai/whisper-large-v3-turbo",
+  "base": null,
+  "out": "results/turbo_zeroshot",
+  "batch_size": 8,
+  "split": "test",
+  "max_samples": null,
+  "num_beams": 1
+}

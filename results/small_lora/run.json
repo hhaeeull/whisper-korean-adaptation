@@ -1,0 +1,9 @@
+{
+  "model": "outputs/small_lora",
+  "base": "openai/whisper-small",
+  "out": "results/small_lora",
+  "batch_size": 8,
+  "split": "test",
+  "max_samples": null,
+  "num_beams": 1
+}

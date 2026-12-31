@@ -1,0 +1,9 @@
+{
+  "model": "outputs/small_full",
+  "base": null,
+  "out": "results/small_full",
+  "batch_size": 8,
+  "split": "test",
+  "max_samples": null,
+  "num_beams": 1
+}

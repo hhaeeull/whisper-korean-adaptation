@@ -1,0 +1,11 @@
+# Whisper large-v3-turbo, full fine-tuning. ~20-24GB VRAM. RTX 3090/4090 only.
+model: openai/whisper-large-v3-turbo
+method: full
+output_dir: outputs/turbo_full
+batch_size: 4
+grad_accum: 4
+lr: 5e-6
+max_steps: 4000
+eval_steps: 500
+fp16: true
+seed: 42

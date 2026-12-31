@@ -1,0 +1,30 @@
+{
+  "train": {
+    "utterances": 18193,
+    "speakers": 95,
+    "sentences": 2702
+  },
+  "validation": {
+    "utterances": 386,
+    "speakers": 10,
+    "sentences": 300
+  },
+  "test": {
+    "utterances": 457,
+    "speakers": 10,
+    "sentences": 423
+  },
+  "dropped_from_original_train": 3684,
+  "shared_train_validation": {
+    "speakers": 0,
+    "sentences": 0
+  },
+  "shared_train_test": {
+    "speakers": 0,
+    "sentences": 386
+  },
+  "shared_validation_test": {
+    "speakers": 0,
+    "sentences": 36
+  }
+}
