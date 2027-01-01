@@ -1,5 +1,7 @@
 # whisper-korean-adaptation
 
+**English** | [한국어](README.ko.md)
+
 Adapting OpenAI Whisper to Korean read speech (Zeroth-Korean): zero-shot, full fine-tuning and LoRA,
 with the character error rate (CER) measured at each text normalization step.
 
