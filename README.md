@@ -1,120 +1,120 @@
 # whisper-korean-adaptation
 
-**English** | [한국어](README.ko.md)
+**한국어** | [English](README.en.md)
 
-Adapting OpenAI Whisper to Korean read speech (Zeroth-Korean): zero-shot, full fine-tuning and LoRA,
-with the character error rate (CER) measured at each text normalization step.
+OpenAI Whisper를 한국어 낭독 음성(Zeroth-Korean)에 적응시키는 실험입니다. 학습하지 않은 모델(제로샷), 전체 파인튜닝,
+LoRA를 비교하고, 텍스트 정규화 단계마다 문자 오류율(CER)을 측정했습니다.
 
-**Main finding:** 422 of the 423 test sentences of Zeroth-Korean also occur in its training set, read by other
-speakers. Fully fine-tuned with those sentences in the training data, Whisper small seems to reach a CER of 4.3%.
-With them removed, the same configuration gets 9.4%, and Whisper large-v3-turbo without any training (5.4%) is
-better than every fine-tuned small model.
+**핵심 결과:** Zeroth-Korean의 테스트 문장 423개 중 422개는 학습 데이터에도 있고, 읽은 사람만 다릅니다.
+이 문장들이 학습 데이터에 있는 상태로 Whisper small을 전체 파인튜닝하면 CER이 4.3%로 보입니다.
+겹치는 문장을 빼고 같은 설정으로 학습하면 9.4%이며, 학습하지 않은 Whisper large-v3-turbo(5.4%)가
+파인튜닝한 모든 small 모델보다 정확합니다.
 
-This extends my French clinical ASR work (ICNLSP 2025, ICNLSP 2026: full fine-tuning vs LoRA,
-large-v3 WER 26.9% → 13.7%) to Korean, where CER and spacing conventions change the picture.
+프랑스어 임상 음성인식 연구(ICNLSP 2025, ICNLSP 2026: 전체 파인튜닝과 LoRA 비교, large-v3 WER 26.9% → 13.7%)를
+한국어로 확장했습니다. 한국어에서는 CER을 쓰고 띄어쓰기 관습이 달라 결과를 보는 방법도 달라집니다.
 
-## Results
-CER (%) on the Zeroth-Korean test set (457 utterances, 10 speakers), by cumulative normalization step.
-No speaker and no sentence is shared with the training or validation data.
+## 결과
+Zeroth-Korean 테스트 세트(발화 457개, 화자 10명)의 CER(%)입니다. 정규화는 왼쪽부터 차례로 누적해 적용합니다.
+학습·검증 데이터와 겹치는 화자나 문장은 없습니다.
 
-| run | raw | punct | numbers | english | nospace |
+| 모델 | raw | punct | numbers | english | nospace |
 |---|---|---|---|---|---|
-| small zero-shot | 13.17 | 11.32 | 9.76 | 9.76 | 8.09 |
-| **turbo zero-shot** | **7.27** | **6.17** | **5.43** | **5.43** | **3.43** |
-| small full FT | 9.38 | 9.36 | 9.36 | 9.36 | 8.79 |
-| small LoRA (lr 1e-3) | 9.56 | 9.55 | 9.55 | 9.55 | 9.23 |
-| small LoRA (lr 3e-4) | 7.56 | 7.55 | 7.55 | 7.55 | 7.09 |
+| small 제로샷 | 13.17 | 11.32 | 9.76 | 9.76 | 8.09 |
+| **turbo 제로샷** | **7.27** | **6.17** | **5.43** | **5.43** | **3.43** |
+| small 전체 파인튜닝 | 9.38 | 9.36 | 9.36 | 9.36 | 8.79 |
+| small LoRA (학습률 1e-3) | 9.56 | 9.55 | 9.55 | 9.55 | 9.23 |
+| small LoRA (학습률 3e-4) | 7.56 | 7.55 | 7.55 | 7.55 | 7.09 |
 
-| run | trainable params | peak VRAM | train time | best step | validation CER |
+| 모델 | 학습 파라미터 | 최대 VRAM | 학습 시간 | 선택한 스텝 | 검증 CER |
 |---|---|---|---|---|---|
-| small full FT | 241.7 M | 5.0 GB | 2.8 h | 4000 | 7.58 |
-| small LoRA (lr 1e-3) | 7.1 M | 2.1 GB | 3.4 h | 500 | 9.67 |
-| small LoRA (lr 3e-4) | 7.1 M | 2.1 GB | 3.2 h | 4000 | 7.88 |
+| small 전체 파인튜닝 | 2억 4,170만 개 | 5.0 GB | 2.8시간 | 4000 | 7.58 |
+| small LoRA (학습률 1e-3) | 710만 개 | 2.1 GB | 3.4시간 | 500 | 9.67 |
+| small LoRA (학습률 3e-4) | 710만 개 | 2.1 GB | 3.2시간 | 4000 | 7.88 |
 
-One Tesla T4 per run, 4,000 steps, time includes validation.
+모델마다 Tesla T4 한 장으로 4,000스텝을 학습했습니다. 학습 시간에는 검증 시간도 들어 있습니다.
 
-### 1. Test sentences in the training data
-| run | original sentences in training | test sentences removed | difference |
+### 1. 학습 데이터에 들어 있던 테스트 문장
+| 모델 | 겹치는 문장 포함 | 겹치는 문장 제외 | 차이 |
 |---|---|---|---|
-| small full FT | 4.28 | 9.36 | +5.1 |
-| small full FT, without one looping utterance (see below) | 2.46 | 7.12 | +4.7 |
-| small LoRA (lr 1e-3) | 2.90 | 9.55 | not comparable |
+| small 전체 파인튜닝 | 4.28 | 9.36 | +5.1 |
+| small 전체 파인튜닝, 반복 환각이 나온 발화 1개 제외(아래 참고) | 2.46 | 7.12 | +4.7 |
+| small LoRA (학습률 1e-3) | 2.90 | 9.55 | 비교 불가 |
 
-CER (%) at the `english` step, same test set and same settings. The first run already had a speaker-disjoint
-split, which was not enough. Removing the sentences also makes the training set 13% smaller
-(18,193 → 15,832 utterances), so part of the difference may come from having less data.
-The LoRA rows cannot be compared: that training diverged in the second run (see below).
-Results of the first run are in `results/first_run`.
+같은 테스트 세트와 같은 설정에서 `english` 단계까지 정규화한 CER(%)입니다. 첫 실험에서도 화자는 겹치지 않게 나눴지만
+그것만으로는 충분하지 않았습니다. 겹치는 문장을 빼면 학습 데이터도 13% 줄어들기 때문에(발화 18,193개 → 15,832개),
+차이의 일부는 데이터가 줄어든 영향일 수 있습니다. LoRA는 두 번째 실험에서 학습이 발산해 비교할 수 없습니다(아래 참고).
+첫 실험의 결과는 `results/first_run`에 있습니다.
 
-### 2. How much fine-tuning really helps
-LoRA with lr 3e-4 lowers the CER of Whisper small from 9.76 to 7.55 (difference 2.2 points, 95% interval 1.5 to 2.9).
-Without spaces the gain is only 1.0 point (0.2 to 1.8). About half of the gain is therefore learning the
-spacing of the corpus, not recognizing the speech better.
+### 2. 파인튜닝의 실제 효과
+학습률 3e-4의 LoRA는 Whisper small의 CER을 9.76%에서 7.55%로 낮췄습니다(2.2%p 감소, 95% 구간 1.5~2.9).
+띄어쓰기를 무시하면 감소 폭은 1.0%p(0.2~1.8)에 그칩니다. 따라서 개선의 절반 정도는 음성을 더 잘 알아들은 것이 아니라
+이 데이터셋의 띄어쓰기 방식을 배운 결과입니다.
 
-### 3. Normalization
-Zeroth-Korean spells numbers out and has no punctuation. For zero-shot turbo, normalization alone lowers the CER
-from 7.27 to 3.43 without changing the model. Comparing raw CER would overstate the benefit of fine-tuning.
+### 3. 정규화의 영향
+Zeroth-Korean은 숫자를 한글로 풀어 쓰고 문장부호를 쓰지 않습니다. 제로샷 turbo는 모델을 바꾸지 않고
+정규화만 해도 CER이 7.27%에서 3.43%로 내려갑니다. 정규화하지 않은 CER로 비교하면 파인튜닝의 효과를 부풀리게 됩니다.
 
-## Error analysis
-- **Repetition loop.** In one utterance (`118_003_1332`) the fully fine-tuned model repeats 총부모 until the length
-  limit. This single utterance causes 24% of its errors; without it the CER is 7.12 instead of 9.36.
-  Full fine-tuning and LoRA (lr 3e-4) are therefore not clearly different here.
-- **Unstable LoRA training.** With lr 1e-3 the training loss jumped to 19 around step 700 and validation CER stayed
-  above 80%, so the best checkpoint is the one from step 500. In the first run the loss jumped too, but recovered.
-  I added lr 3e-4 for this reason, after seeing the first run.
-- **Number format.** Turbo writes "47주를" where the reference has "마흔 일곱 주를". The rule-based step reads
-  numbers as Sino-Korean, so native Korean numbers still count as errors.
-- **Unseen words.** Names and rare words are often wrong once the sentence is new: 하종강 → 하중강,
-  늦깎이로 → 늪가기로, 피부암 → 피부함.
-- **Possible extra speech in the audio.** For `105_003_0478` both zero-shot models transcribe a different sentence
-  ("또 말씀하셔가지고 ... 녹음되고 있는거에요"), which suggests that someone else speaks in the recording. I have not
-  listened to it.
+## 오류 분석
+- **반복 환각:** 전체 파인튜닝 모델은 발화 하나(`118_003_1332`)에서 길이 제한에 닿을 때까지 "총부모"를 반복합니다.
+  이 발화 하나가 전체 오류의 24%를 차지하며, 이를 빼면 CER은 9.36%가 아니라 7.12%입니다.
+  그래서 이 실험만으로는 전체 파인튜닝과 LoRA(학습률 3e-4) 중 어느 쪽이 나은지 분명하지 않습니다.
+- **불안정한 LoRA 학습:** 학습률 1e-3에서는 700스텝 부근에서 학습 손실이 19까지 치솟았고, 이후 검증 CER이 계속
+  80%를 넘었습니다. 그래서 500스텝의 체크포인트가 선택됐습니다. 첫 실험에서도 손실이 치솟았지만 그때는 회복했습니다.
+  첫 실험에서 이 현상을 보고 학습률 3e-4를 추가했습니다.
+- **숫자 표기:** 정답이 "마흔 일곱 주를"일 때 turbo는 "47주를"이라고 씁니다. 정규화 규칙은 숫자를 한자어로만 읽기 때문에
+  고유어 수사는 여전히 오류로 계산됩니다.
+- **처음 보는 단어:** 학습에 없던 문장에서는 이름과 드문 단어를 자주 틀립니다.
+  예: 하종강 → 하중강, 늦깎이로 → 늪가기로, 피부암 → 피부함
+- **녹음에 섞였을 수 있는 다른 말:** `105_003_0478`에서는 제로샷 모델 두 개가 모두 정답과 전혀 다른 문장
+  ("또 말씀하셔가지고 ... 녹음되고 있는거에요")을 적었습니다. 녹음에 다른 사람의 말이 섞인 것으로 보이지만,
+  직접 들어 보고 확인하지는 않았습니다.
 
-## Data split
-Zeroth-Korean has only a training and a test set, and many speakers read the same sentences. `src/data.py`:
-1. removes every test sentence from the training set;
-2. holds out 10 speakers and 10% of the remaining sentences for validation, with no speaker and no sentence
-   shared with training. Utterances that match only one of the two are dropped.
+## 데이터 분할
+Zeroth-Korean에는 학습 세트와 테스트 세트만 있고, 여러 화자가 같은 문장을 읽었습니다. `src/data.py`는 데이터를 이렇게 나눕니다.
+1. 테스트 문장을 학습 세트에서 모두 뺍니다.
+2. 화자 10명과 남은 문장의 10%를 검증용으로 떼어 둡니다. 검증 세트와 학습 세트는 화자도 문장도 겹치지 않으며,
+   둘 중 하나만 해당하는 발화는 쓰지 않습니다.
 
-| split | utterances | speakers | sentences |
+| 세트 | 발화 | 화자 | 문장 |
 |---|---|---|---|
-| train | 15,832 | 95 | 2,322 |
-| validation | 334 | 10 | 258 |
-| test (unchanged) | 457 | 10 | 423 |
+| 학습 | 15,832 | 95 | 2,322 |
+| 검증 | 334 | 10 | 258 |
+| 테스트 (원본 그대로) | 457 | 10 | 423 |
 
-The best checkpoint is chosen on validation. The test set is only used for evaluation.
+가장 좋은 체크포인트는 검증 세트로 고르고, 테스트 세트는 평가에만 씁니다.
 
-## Reproduce
+## 실행 방법
 ```bash
 pip install -r requirements.txt
-python scripts/run_all.py --smoke      # short check of every step
-python scripts/run_all.py --hours 11   # small and turbo zero-shot, small full FT and two LoRA runs
-python -m pytest tests                 # no download, random tiny model
+python scripts/run_all.py --smoke      # 모든 단계를 짧게 점검
+python scripts/run_all.py --hours 11   # small·turbo 제로샷, small 전체 파인튜닝, LoRA 2종
+python -m pytest tests                 # 내려받기 없이 아주 작은 임의 모델로 테스트
 ```
-With two GPUs, two jobs run at the same time. Training stops before the session ends; run the same command
-again to resume. `kaggle_run.ipynb` does this on Kaggle's free T4 x2.
-For large-v3-turbo fine-tuning on a larger GPU (not run yet): `python scripts/run_all.py --runs turbo_full turbo_lora`.
-Intervals: `python src/compare.py results/small_zeroshot results/small_lora_lr3e-4 --step nospace`.
+GPU가 두 개면 작업 두 개를 동시에 실행합니다. 학습은 세션이 끝나기 전에 멈추며, 같은 명령을 다시 실행하면 이어서 진행합니다.
+Kaggle의 무료 T4 x2에서는 `kaggle_run.ipynb`로 실행할 수 있습니다.
 
-Each run writes `results/<run>/metrics.csv` (CER/WER per normalization step), `transcripts.csv` and,
-for fine-tuned models, `train.json` (parameters, peak VRAM, time, validation CER).
+- 더 큰 GPU에서 large-v3-turbo 파인튜닝(아직 실행하지 않음): `python scripts/run_all.py --runs turbo_full turbo_lora`
+- 95% 구간 계산: `python src/compare.py results/small_zeroshot results/small_lora_lr3e-4 --step nospace`
 
-## Normalization steps (`src/normalize.py`)
-| step | what it does |
+실행할 때마다 `results/<실험 이름>/`에 `metrics.csv`(정규화 단계별 CER/WER)와 `transcripts.csv`(전사 결과)가 저장됩니다.
+파인튜닝한 모델은 `train.json`(파라미터 수, 최대 VRAM, 시간, 검증 CER)도 저장합니다.
+
+## 정규화 단계 (`src/normalize.py`)
+| 단계 | 내용 |
 |---|---|
-| raw | NFC only |
-| punct | remove punctuation, collapse whitespace |
-| numbers | Arabic numerals → Sino-Korean reading (rule-based) |
-| english | lowercase Latin script |
-| nospace | remove spaces (spacing-insensitive CER) |
+| raw | 유니코드 NFC 정규화만 적용 |
+| punct | 문장부호 제거, 연속된 공백 정리 |
+| numbers | 아라비아 숫자를 한자어 읽기로 변환 (규칙 기반) |
+| english | 영문을 소문자로 통일 |
+| nospace | 공백 제거 (띄어쓰기를 무시한 CER) |
 
-## Limitations
-- Zeroth-Korean is read speech from news-like text; results do not transfer directly to spontaneous or clinical speech.
-- Number normalization reads all numbers as Sino-Korean (no native-Korean counters like 한 개).
-- Single seed per run. The intervals come from resampling test utterances; they cover neither training randomness
-  nor the small number of test speakers (10).
-- lr 3e-4 was added after the first test results were known, so the comparison between LoRA settings is exploratory.
-- Whisper's own training data is not public, so I cannot rule out that it contains Zeroth-Korean.
+## 한계
+- Zeroth-Korean은 뉴스와 비슷한 글을 낭독한 음성입니다. 자연스러운 대화나 임상 음성에 결과를 그대로 적용할 수 없습니다.
+- 숫자를 모두 한자어로 읽으며, "한 개" 같은 고유어 수사는 처리하지 않습니다.
+- 모델마다 시드 하나로 한 번씩만 학습했습니다. 95% 구간은 테스트 발화를 다시 뽑아 계산한 것으로, 학습의 무작위성이나
+  테스트 화자가 10명뿐이라는 점은 반영하지 못합니다.
+- 학습률 3e-4는 첫 테스트 결과를 본 뒤에 추가했습니다. 따라서 LoRA 설정 간의 비교는 탐색적인 결과입니다.
+- Whisper의 학습 데이터는 공개되어 있지 않아, Zeroth-Korean이 포함되었을 가능성을 배제할 수 없습니다.
 
-## Data license
-[Zeroth-Korean](https://www.openslr.org/40) is distributed under CC BY 4.0.
+## 데이터 라이선스
+[Zeroth-Korean](https://www.openslr.org/40)은 CC BY 4.0으로 배포됩니다.
